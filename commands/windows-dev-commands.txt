@@ -1,0 +1,674 @@
+=====================================================================
+  WINDOWS COMMANDS FOR SOFTWARE DEVELOPERS
+  (CMD + PowerShell + Git + Node + Python + Docker + WSL + more)
+=====================================================================
+Legend:  [CMD] = Command Prompt   [PS] = PowerShell   [ANY] = works in both
+Tip: Run "command /?" in CMD or "Get-Help command" in PowerShell for help.
+
+
+=====================================================================
+1. NAVIGATION & DIRECTORIES
+=====================================================================
+cd                          Show current directory                        [CMD]
+cd C:\Projects              Go to a folder                                [ANY]
+cd ..                       Go up one folder                              [ANY]
+cd \                        Go to root of current drive                   [ANY]
+cd /d D:\Work               Change drive AND folder at once               [CMD]
+D:                          Switch to drive D                             [ANY]
+pwd                         Show current directory                        [PS]
+dir                         List files and folders                        [ANY]
+dir /a                      Include hidden files                          [CMD]
+dir /s                      List files recursively                        [CMD]
+dir /b                      Bare list (names only)                        [CMD]
+dir /o:d                    Sort by date                                  [CMD]
+ls -Force                   List including hidden files                   [PS]
+tree                        Show folder tree                              [ANY]
+tree /f                     Folder tree including files                   [ANY]
+mkdir myfolder              Create a folder                               [ANY]
+mkdir a\b\c                 Create nested folders                         [CMD]
+pushd C:\Projects           Go to folder and remember the previous one    [ANY]
+popd                        Return to the remembered folder               [ANY]
+explorer .                  Open current folder in File Explorer          [ANY]
+code .                      Open current folder in VS Code                [ANY]
+start .                     Open current folder in default app            [CMD]
+
+
+=====================================================================
+2. FILE & FOLDER OPERATIONS
+=====================================================================
+type file.txt               Print file contents                           [CMD]
+more file.txt               Page through a file                           [CMD]
+cat file.txt                Print file contents                           [PS]
+Get-Content file.txt -Tail 50 -Wait    Follow a log file (like tail -f)   [PS]
+echo Hello > file.txt       Create/overwrite file with text               [ANY]
+echo Hello >> file.txt      Append text to a file                         [ANY]
+type nul > empty.txt        Create an empty file                          [CMD]
+New-Item file.txt           Create an empty file                          [PS]
+copy a.txt b.txt            Copy a file                                   [CMD]
+xcopy src dest /E /I /Y     Copy folders recursively                      [CMD]
+robocopy src dest /E        Robust folder copy (best for big copies)      [ANY]
+robocopy src dest /MIR      Mirror a folder (deletes extras in dest!)     [ANY]
+move a.txt C:\Other\        Move a file                                   [CMD]
+ren old.txt new.txt         Rename a file                                 [CMD]
+del file.txt                Delete a file                                 [CMD]
+del /f /q file.txt          Force delete, no prompt                       [CMD]
+rmdir /s /q folder          Delete a folder and everything in it          [CMD]
+Remove-Item -Recurse -Force folder     Delete a folder recursively        [PS]
+attrib +h file.txt          Hide a file                                   [CMD]
+attrib -h file.txt          Unhide a file                                 [CMD]
+mklink link.txt target.txt  Create a symbolic link (needs admin)          [CMD]
+mklink /D link target       Symbolic link to a directory                  [CMD]
+mklink /J link target       Directory junction (no admin needed)          [CMD]
+fc a.txt b.txt              Compare two text files                        [CMD]
+comp a.bin b.bin            Compare two binary files                      [CMD]
+certutil -hashfile file.zip SHA256     Get a file checksum                [CMD]
+Get-FileHash file.zip -Algorithm SHA256    Get a file checksum            [PS]
+tar -xf archive.tar.gz      Extract tar/zip (built into Windows 10+)      [ANY]
+tar -czf out.tar.gz folder  Create a tar.gz                               [ANY]
+Compress-Archive -Path folder -DestinationPath out.zip    Create zip      [PS]
+Expand-Archive out.zip -DestinationPath folder            Extract zip     [PS]
+
+
+=====================================================================
+3. SEARCHING (grep / find equivalents)
+=====================================================================
+findstr "text" file.txt             Search text in a file                 [CMD]
+findstr /s /i /n "text" *.js        Recursive, case-insens., line numbers [CMD]
+findstr /s /m "TODO" *.*            List files containing TODO            [CMD]
+findstr /r "^abc"  file.txt         Regex search                          [CMD]
+find "text" file.txt                Simple text search                    [CMD]
+where node                          Find where a program lives (like which) [CMD]
+Get-Command node                    Find where a program lives            [PS]
+dir /s /b *.log                     Find files by name pattern            [CMD]
+Get-ChildItem -Recurse -Filter *.log    Find files by name               [PS]
+Select-String -Path *.js -Pattern "TODO" -Recurse    grep in PowerShell   [PS]
+rg "text"                           ripgrep (install: winget install BurntSushi.ripgrep.MSVC)
+fd "name"                           fast file finder (winget install sharkdp.fd)
+
+
+=====================================================================
+4. SYSTEM INFORMATION
+=====================================================================
+systeminfo                  Full system info (OS, RAM, hotfixes)          [ANY]
+ver                         Windows version                               [CMD]
+winver                      Windows version dialog                        [ANY]
+hostname                    Computer name                                 [ANY]
+whoami                      Current user                                  [ANY]
+whoami /groups              Groups & privileges of current user           [ANY]
+set                         List all environment variables                [CMD]
+wmic cpu get name           CPU name (deprecated but still works)         [CMD]
+wmic memorychip get capacity    RAM modules                               [CMD]
+Get-CimInstance Win32_Processor     CPU info                              [PS]
+Get-CimInstance Win32_OperatingSystem    OS info                          [PS]
+dxdiag                      DirectX / GPU / system report                 [ANY]
+msinfo32                    System Information window                     [ANY]
+wmic logicaldisk get name,size,freespace    Disk space                    [CMD]
+Get-PSDrive -PSProvider FileSystem          Disk space                    [PS]
+echo %date% %time%          Current date/time                             [CMD]
+Get-Date                    Current date/time                             [PS]
+cls                         Clear the screen                              [CMD]
+Clear-Host                  Clear the screen                              [PS]
+doskey /history             Show command history                          [CMD]
+history                     Show command history                          [PS]
+title My Window             Set window title                              [CMD]
+
+
+=====================================================================
+5. PROCESSES & TASKS
+=====================================================================
+tasklist                    List running processes                        [ANY]
+tasklist | findstr node     Find a specific process                      [CMD]
+tasklist /fi "imagename eq node.exe"    Filter processes                  [CMD]
+taskkill /im node.exe /f    Kill all processes by name                    [ANY]
+taskkill /pid 1234 /f       Kill process by PID                           [ANY]
+taskkill /pid 1234 /f /t    Kill process and its child processes          [ANY]
+Get-Process                 List processes                                [PS]
+Get-Process node | Stop-Process -Force    Kill by name                    [PS]
+start notepad               Launch a program                              [CMD]
+start /b myapp.exe          Launch in background                          [CMD]
+timeout /t 10               Wait 10 seconds                               [CMD]
+Start-Sleep -Seconds 10     Wait 10 seconds                               [PS]
+taskmgr                     Open Task Manager                             [ANY]
+perfmon                     Performance Monitor                           [ANY]
+resmon                      Resource Monitor                              [ANY]
+shutdown /s /t 0            Shut down now                                 [ANY]
+shutdown /r /t 0            Restart now                                   [ANY]
+shutdown /a                 Abort a scheduled shutdown                    [ANY]
+schtasks /query             List scheduled tasks                          [ANY]
+sc query                    List services                                 [CMD]
+net start                   List running services                         [CMD]
+net start "ServiceName"     Start a service (admin)                       [CMD]
+net stop "ServiceName"      Stop a service (admin)                        [CMD]
+Get-Service                 List services                                 [PS]
+Restart-Service ServiceName Restart a service (admin)                     [PS]
+
+
+=====================================================================
+6. NETWORKING & PORTS (very useful for dev servers)
+=====================================================================
+ipconfig                    Show IP configuration                         [ANY]
+ipconfig /all               Detailed network info (MAC, DNS, DHCP)        [ANY]
+ipconfig /flushdns          Flush DNS cache                               [ANY]
+ipconfig /release           Release IP                                    [ANY]
+ipconfig /renew             Renew IP                                      [ANY]
+ping google.com             Test connectivity                             [ANY]
+ping -t google.com          Continuous ping (Ctrl+C to stop)              [ANY]
+tracert google.com          Trace route                                   [ANY]
+pathping google.com         Trace route + packet loss stats               [ANY]
+nslookup google.com         DNS lookup                                    [ANY]
+curl https://example.com    HTTP request (curl is built in)               [ANY]
+curl -I https://example.com    Headers only                               [ANY]
+curl -X POST -H "Content-Type: application/json" -d "{\"a\":1}" URL      POST JSON [CMD]
+curl -o file.zip URL        Download a file                               [ANY]
+Invoke-WebRequest URL -OutFile file.zip    Download a file                [PS]
+Invoke-RestMethod URL       Call a REST API & parse JSON                  [PS]
+netstat -ano                Show all connections + PIDs                   [ANY]
+netstat -ano | findstr :3000    Who is using port 3000?                   [CMD]
+netstat -ano | findstr LISTENING    Show listening ports                  [CMD]
+Get-NetTCPConnection -LocalPort 3000    Who is using port 3000?           [PS]
+Test-NetConnection host -Port 443       Test if a port is reachable       [PS]
+arp -a                      Show ARP table (devices on LAN)               [ANY]
+route print                 Show routing table                            [ANY]
+netsh wlan show profiles    List saved Wi-Fi networks                     [ANY]
+netsh wlan show profile name="WIFI" key=clear    Show saved Wi-Fi password [ANY]
+netsh interface ip show config    IP settings of all adapters             [ANY]
+netsh advfirewall show allprofiles    Firewall status                     [ANY]
+netsh advfirewall firewall add rule name="Open 3000" dir=in action=allow protocol=TCP localport=3000   Open a port (admin)
+netsh winsock reset         Reset network stack (admin, then reboot)      [ANY]
+ssh user@host               SSH into a server (built in)                  [ANY]
+ssh -i key.pem user@host    SSH with a key file                           [ANY]
+ssh -L 8080:localhost:80 user@host    SSH port forwarding / tunnel        [ANY]
+scp file.txt user@host:/path/    Copy file to server                      [ANY]
+scp user@host:/path/file.txt .   Copy file from server                    [ANY]
+ssh-keygen -t ed25519 -C "you@email.com"    Generate an SSH key           [ANY]
+type %USERPROFILE%\.ssh\id_ed25519.pub     Print your public key          [CMD]
+
+--- Kill whatever is using a port (example: 3000) ---
+CMD:        netstat -ano | findstr :3000      (note the PID at the end)
+            taskkill /PID <PID> /F
+PowerShell: Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000).OwningProcess -Force
+
+
+=====================================================================
+7. ENVIRONMENT VARIABLES & PATH
+=====================================================================
+echo %PATH%                         Show PATH                             [CMD]
+echo $env:PATH                      Show PATH                             [PS]
+set MY_VAR=hello                    Set variable (current session only)   [CMD]
+$env:MY_VAR = "hello"               Set variable (current session only)   [PS]
+setx MY_VAR "hello"                 Set variable permanently (user)       [ANY]
+setx MY_VAR "hello" /M              Set variable permanently (system, admin) [ANY]
+echo %MY_VAR%                       Read variable                         [CMD]
+echo $env:MY_VAR                    Read variable                         [PS]
+set MY_VAR=                         Delete variable (this session)        [CMD]
+rundll32 sysdm.cpl,EditEnvironmentVariables    Open env variable editor   [ANY]
+set PATH=%PATH%;C:\tools            Add to PATH (this session only)       [CMD]
+$env:PATH += ";C:\tools"            Add to PATH (this session only)       [PS]
+NOTE: setx does NOT affect the current window. Open a new terminal after.
+NOTE: setx truncates values over 1024 chars - edit PATH via the GUI instead.
+
+
+=====================================================================
+8. PACKAGE MANAGERS (install dev tools from the terminal)
+=====================================================================
+--- winget (built into Windows 10/11) ---
+winget search git                   Search for a package
+winget install Git.Git              Install Git
+winget install Microsoft.VisualStudioCode    Install VS Code
+winget install OpenJS.NodeJS.LTS    Install Node.js LTS
+winget install Python.Python.3.12   Install Python 3.12
+winget install Docker.DockerDesktop Install Docker Desktop
+winget install Microsoft.WindowsTerminal    Install Windows Terminal
+winget install Microsoft.PowerShell Install modern PowerShell 7
+winget list                         List installed programs
+winget upgrade                      Show available upgrades
+winget upgrade --all                Upgrade everything
+winget uninstall <name>             Uninstall a program
+winget export -o apps.json          Export your installed app list
+winget import -i apps.json          Reinstall apps from the list (new PC setup!)
+
+--- Chocolatey (install from chocolatey.org) ---
+choco install git -y                Install a package
+choco upgrade all -y                Upgrade all packages
+choco list --local-only             List installed packages
+choco uninstall git                 Uninstall
+
+--- Scoop (install from scoop.sh) ---
+scoop install git                   Install a package
+scoop update *                      Update all
+scoop list                          List installed
+
+
+=====================================================================
+9. GIT
+=====================================================================
+--- Setup ---
+git --version                                   Check install
+git config --global user.name "Your Name"       Set name
+git config --global user.email "you@email.com"  Set email
+git config --global core.autocrlf true          Windows line-endings handling
+git config --global init.defaultBranch main     Default branch name
+git config --global core.editor "code --wait"   Use VS Code as editor
+git config --global credential.helper manager   Windows credential manager
+git config --list                               Show all settings
+
+--- Start ---
+git init                            Create a new repo
+git clone <url>                     Clone a repo
+git clone --depth 1 <url>           Shallow clone (faster, latest only)
+git clone --recurse-submodules <url>    Clone with submodules
+
+--- Daily workflow ---
+git status                          What changed?
+git status -s                       Short status
+git add .                           Stage everything
+git add -p                          Stage interactively, chunk by chunk
+git commit -m "message"             Commit
+git commit -am "message"            Stage tracked files + commit
+git commit --amend                  Edit last commit
+git commit --amend --no-edit        Add staged changes to last commit
+git push                            Push
+git push -u origin main             Push and set upstream
+git pull                            Fetch + merge
+git pull --rebase                   Fetch + rebase (cleaner history)
+git fetch --all --prune             Update remote info, drop deleted branches
+
+--- Branches ---
+git branch                          List local branches
+git branch -a                       List all branches
+git branch -d feature               Delete merged branch
+git branch -D feature               Force delete branch
+git checkout -b feature             Create + switch
+git switch main                     Switch branch
+git switch -c feature               Create + switch (new syntax)
+git merge feature                   Merge feature into current
+git rebase main                     Rebase current onto main
+git cherry-pick <hash>              Apply a single commit
+git push origin --delete feature    Delete remote branch
+
+--- Inspect ---
+git log --oneline --graph --all     Pretty history graph
+git log -p file.txt                 History of a file with diffs
+git log --author="name"             Commits by author
+git log -S "text"                   Find commits that added/removed text
+git diff                            Unstaged changes
+git diff --staged                   Staged changes
+git diff main..feature              Compare branches
+git show <hash>                     Show a commit
+git blame file.txt                  Who changed each line
+git shortlog -sn                    Commit counts per author
+git reflog                          History of HEAD (saves you after mistakes)
+
+--- Undo ---
+git restore file.txt                Discard unstaged changes in a file
+git restore --staged file.txt       Unstage a file
+git reset --soft HEAD~1             Undo last commit, keep changes staged
+git reset --mixed HEAD~1            Undo last commit, keep changes unstaged
+git reset --hard HEAD~1             Undo last commit AND delete changes (!)
+git revert <hash>                   Create a commit that undoes another
+git clean -fd                       Delete untracked files/folders (!)
+git clean -fdn                      Dry run of the above
+git checkout <hash> -- file         Restore file from a commit
+
+--- Stash ---
+git stash                           Save changes away
+git stash -u                        Include untracked files
+git stash list                      List stashes
+git stash pop                       Restore latest stash and drop it
+git stash apply                     Restore latest stash and keep it
+git stash drop                      Delete latest stash
+
+--- Remotes / tags ---
+git remote -v                       Show remotes
+git remote add origin <url>         Add a remote
+git remote set-url origin <url>     Change remote URL
+git tag v1.0.0                      Create a tag
+git push --tags                     Push tags
+
+--- Handy ---
+git rm --cached file                Stop tracking a file but keep it on disk
+git ls-files                        List tracked files
+git submodule update --init --recursive    Initialize submodules
+git bisect start / good / bad       Binary search for a buggy commit
+git worktree add ../feature feature    Second working folder for a branch
+GitHub CLI:  gh auth login | gh repo create | gh pr create | gh pr list | gh issue list
+
+
+=====================================================================
+10. NODE.JS / NPM / YARN / PNPM
+=====================================================================
+node -v / npm -v                    Check versions
+node file.js                        Run a script
+node                                Start the REPL
+npm init -y                         Create package.json
+npm install                         Install all dependencies (npm i)
+npm install express                 Install a package
+npm install -D typescript           Install as dev dependency
+npm install -g typescript           Install globally
+npm uninstall express               Remove a package
+npm update                          Update packages
+npm outdated                        Show outdated packages
+npm list --depth=0                  List top-level packages
+npm list -g --depth=0               List global packages
+npm run dev                         Run a script from package.json
+npm start / npm test / npm run build
+npm ci                              Clean install from lockfile (CI)
+npm audit / npm audit fix           Check / fix vulnerabilities
+npm cache clean --force             Clear npm cache
+npx create-next-app@latest          Run a package without installing
+npx kill-port 3000                  Free up a port
+npx npm-check-updates -u            Bump versions in package.json
+rmdir /s /q node_modules            Delete node_modules (CMD)
+Remove-Item -Recurse -Force node_modules    Delete node_modules (PS)
+yarn / yarn add pkg / yarn dev      Yarn basics
+corepack enable                     Enable yarn/pnpm shims
+pnpm install / pnpm add pkg / pnpm dev    pnpm basics
+nvm list / nvm install 20 / nvm use 20    Node version manager (nvm-windows)
+
+
+=====================================================================
+11. PYTHON
+=====================================================================
+python --version                    Check version
+py --version                        Python launcher
+py -3.12 script.py                  Run with a specific version
+py -0                               List installed Python versions
+python script.py                    Run a script
+python -m venv venv                 Create a virtual environment
+venv\Scripts\activate               Activate venv                         [CMD]
+venv\Scripts\Activate.ps1           Activate venv                         [PS]
+deactivate                          Leave the venv
+pip install requests                Install a package
+pip install -r requirements.txt     Install from requirements file
+pip freeze > requirements.txt       Save installed packages
+pip list                            List packages
+pip list --outdated                 Show outdated packages
+pip install --upgrade pip           Upgrade pip
+pip uninstall requests              Remove package
+pip show requests                   Package details
+python -m http.server 8000          Quick local web server in current folder
+python -m json.tool file.json       Pretty-print JSON
+python -m pip install --upgrade pip    Safer pip upgrade on Windows
+pipx install black                  Install a CLI tool in isolation
+uv venv / uv pip install pkg / uv run script.py    uv (very fast pip/venv alternative)
+Note: PowerShell may block activation scripts. Fix once with:
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+
+=====================================================================
+12. DOCKER
+=====================================================================
+docker --version                    Check install
+docker info                         System info
+docker ps                           Running containers
+docker ps -a                        All containers
+docker images                       List images
+docker pull nginx                   Download an image
+docker run hello-world              Test run
+docker run -d -p 8080:80 nginx      Run in background, map port
+docker run -it ubuntu bash          Interactive shell in a new container
+docker run --rm -v %cd%:/app image  Mount current folder (CMD)
+docker run --rm -v ${PWD}:/app image    Mount current folder (PS)
+docker exec -it <container> bash    Shell into a running container
+docker logs -f <container>          Follow logs
+docker stop <container>             Stop
+docker start <container>            Start
+docker restart <container>          Restart
+docker rm <container>               Remove container
+docker rmi <image>                  Remove image
+docker build -t myapp .             Build an image
+docker build --no-cache -t myapp .  Build without cache
+docker tag myapp user/myapp:1.0     Tag an image
+docker push user/myapp:1.0          Push to registry
+docker login                        Log in to a registry
+docker stats                        Live resource usage
+docker inspect <container>          Detailed JSON info
+docker cp file.txt <container>:/path    Copy file into container
+docker system prune                 Remove unused data
+docker system prune -a --volumes    Remove ALL unused data (!)
+docker volume ls / docker network ls    List volumes / networks
+docker compose up -d                Start services in background
+docker compose up --build           Rebuild and start
+docker compose down                 Stop and remove
+docker compose down -v              ...and remove volumes
+docker compose logs -f              Follow logs
+docker compose ps                   Service status
+docker compose exec web bash        Shell into a service
+
+
+=====================================================================
+13. WSL (Windows Subsystem for Linux)
+=====================================================================
+wsl --install                       Install WSL + Ubuntu
+wsl --list --online                 Available distros
+wsl --install -d Debian             Install a specific distro
+wsl -l -v                           List installed distros + state + version
+wsl                                 Open default distro in this terminal
+wsl -d Ubuntu                       Open a specific distro
+wsl ~                               Open in the Linux home folder
+wsl <linux command>                 Run a single Linux command from Windows
+wsl --set-default Ubuntu            Set default distro
+wsl --set-version Ubuntu 2          Convert distro to WSL 2
+wsl --set-default-version 2         New distros use WSL 2
+wsl --shutdown                      Stop all distros (fixes many issues)
+wsl --terminate Ubuntu              Stop one distro
+wsl --update                        Update the WSL kernel
+wsl --export Ubuntu backup.tar      Backup a distro
+wsl --import Name C:\wsl backup.tar    Restore / clone a distro
+wsl --unregister Ubuntu             Delete a distro (!)
+explorer.exe .                      (inside WSL) Open current folder in Explorer
+code .                              (inside WSL) Open folder in VS Code
+\\wsl$\Ubuntu\home\user             Access Linux files from Windows
+/mnt/c/Users                        Access Windows files from Linux
+
+
+=====================================================================
+14. POWERSHELL ESSENTIALS
+=====================================================================
+$PSVersionTable                     PowerShell version
+Get-Help Get-Process -Examples      Help with examples
+Get-Command *git*                   Search for commands
+Get-Alias                           List aliases
+Get-ChildItem | Where-Object { $_.Length -gt 1MB }    Filter files > 1 MB
+Get-ChildItem | Sort-Object Length -Descending | Select-Object -First 10    Biggest files
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5    Top CPU
+Get-Content data.json | ConvertFrom-Json    Parse JSON
+$obj | ConvertTo-Json -Depth 5      Object to JSON
+Import-Csv file.csv                 Read CSV as objects
+Export-Csv out.csv -NoTypeInformation    Write CSV
+Out-File out.txt                    Write output to file
+Set-Content / Add-Content           Write / append text
+Test-Path C:\folder                 Does it exist?
+Get-ExecutionPolicy                 Show script policy
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser    Allow local scripts
+.\script.ps1                        Run a script
+$profile                            Path to your PowerShell profile
+notepad $profile                    Edit your profile (aliases, functions)
+Measure-Command { npm run build }   Time a command
+Start-Process cmd -Verb RunAs       Open an admin terminal
+Select-Object -ExpandProperty Name  Extract a property
+ForEach-Object { ... }  /  %        Loop over pipeline items
+Where-Object { ... }    /  ?        Filter pipeline items
+
+
+=====================================================================
+15. CMD BATCH SCRIPTING (.bat / .cmd)
+=====================================================================
+@echo off                           Hide command echo
+echo Hello                          Print text
+set NAME=World                      Variable
+echo Hello %NAME%                   Use variable
+set /p NAME=Enter name:             Read input
+set /a X=5+3                        Math
+if exist file.txt echo found        Conditional
+if "%1"=="" echo no argument        Check an argument
+if %ERRORLEVEL% neq 0 exit /b 1     Check last command's exit code
+for %%f in (*.txt) do echo %%f      Loop over files (in a .bat file)
+for /l %%i in (1,1,5) do echo %%i   Counting loop
+for /f "tokens=*" %%a in ('dir /b') do echo %%a    Loop over command output
+call other.bat                      Call another script
+goto :label                         Jump to a label
+pause                               Wait for a key
+exit /b 0                           Exit script with code
+cmd1 && cmd2                        Run cmd2 only if cmd1 succeeds
+cmd1 || cmd2                        Run cmd2 only if cmd1 fails
+cmd1 & cmd2                         Run both
+cmd > out.txt 2>&1                  Redirect stdout + stderr to a file
+cmd | clip                          Copy output to clipboard
+clip < file.txt                     Copy file contents to clipboard
+%~dp0                               Folder where the .bat file lives
+%1 %2 %*                            Script arguments
+
+
+=====================================================================
+16. DISK, PERMISSIONS & REPAIR
+=====================================================================
+chkdsk C: /f                        Check & fix disk errors (admin)
+sfc /scannow                        Scan & repair system files (admin)
+DISM /Online /Cleanup-Image /RestoreHealth    Repair Windows image (admin)
+cleanmgr                            Disk Cleanup
+diskpart                            Disk partition tool (careful!)
+  list disk / select disk 1 / clean / create partition primary / format fs=ntfs quick
+defrag C: /O                        Optimize drive
+icacls folder                       Show permissions
+icacls folder /grant User:F /T      Grant full control recursively
+takeown /f file /r /d y             Take ownership
+cipher /w:C:\                       Wipe free space
+fsutil volume diskfree C:           Free space
+fsutil file createnew test.bin 1048576    Create 1 MB test file
+vssadmin list shadows               List restore points / shadow copies
+powercfg /batteryreport             Generate battery health report
+powercfg /energy                    Power efficiency report
+gpupdate /force                     Refresh group policy
+gpresult /r                         Show applied policies
+runas /user:Administrator cmd       Run as another user
+
+
+=====================================================================
+17. WINDOWS RUN DIALOG SHORTCUTS (Win + R)
+=====================================================================
+cmd              Command Prompt           powershell     PowerShell
+wt               Windows Terminal         notepad        Notepad
+regedit          Registry Editor          services.msc   Services
+devmgmt.msc      Device Manager           diskmgmt.msc   Disk Management
+compmgmt.msc     Computer Management      eventvwr       Event Viewer
+taskschd.msc     Task Scheduler           control        Control Panel
+ncpa.cpl         Network Connections      appwiz.cpl     Programs & Features
+sysdm.cpl        System Properties        inetcpl.cpl    Internet Options
+firewall.cpl     Windows Firewall         mstsc          Remote Desktop
+snippingtool     Snipping Tool            calc           Calculator
+%temp%           Temp folder              %appdata%      AppData\Roaming
+%localappdata%   AppData\Local            shell:startup  Startup folder
+.                User folder              \              C:\ root
+hosts file:      C:\Windows\System32\drivers\etc\hosts
+
+
+=====================================================================
+18. KEYBOARD SHORTCUTS FOR DEVELOPERS
+=====================================================================
+Windows:
+  Win + X            Power-user menu (Terminal (Admin), Device Manager...)
+  Win + E            File Explorer
+  Win + R            Run dialog
+  Win + V            Clipboard history
+  Win + Shift + S    Screenshot / snip
+  Win + Tab          Task view / virtual desktops
+  Win + Ctrl + D     New virtual desktop
+  Win + Ctrl + Left/Right    Switch virtual desktop
+  Win + Arrow keys   Snap windows
+  Win + .            Emoji picker
+  Win + Pause        System properties
+  Alt + Tab          Switch windows
+  Ctrl + Shift + Esc Task Manager
+Terminal / CMD:
+  Ctrl + C           Stop running command
+  Ctrl + L           Clear screen (PowerShell / Windows Terminal)
+  Up / Down          Browse command history
+  F7                 Command history popup (CMD)
+  Tab                Autocomplete file/folder names
+  Ctrl + Shift + T   New tab (Windows Terminal)
+  Ctrl + Shift + P   Command palette (Windows Terminal)
+  Alt + Shift + +/-  Split pane (Windows Terminal)
+  Shift + Right-click folder   "Open PowerShell window here"
+  Type "cmd" in the Explorer address bar   Open CMD in that folder
+VS Code:
+  Ctrl + `           Toggle terminal         Ctrl + P         Quick open file
+  Ctrl + Shift + P   Command palette         Ctrl + B         Toggle sidebar
+  Ctrl + D           Select next match       Alt + Up/Down    Move line
+  Ctrl + /           Toggle comment          F12              Go to definition
+  Ctrl + Shift + F   Search in project       Ctrl + Shift + L Select all matches
+
+
+=====================================================================
+19. OTHER USEFUL DEV TOOLS (CLI)
+=====================================================================
+code --install-extension ms-python.python    Install a VS Code extension
+code --list-extensions                       List installed extensions
+dotnet --info / dotnet new console / dotnet run / dotnet build / dotnet test
+java -version / javac -version / mvn clean install / gradle build
+go version / go run main.go / go build / go mod tidy
+cargo new app / cargo run / cargo build --release / cargo test    (Rust)
+rustup update                                Update Rust toolchain
+php -v / php -S localhost:8000               PHP built-in server
+composer install / composer require pkg     PHP packages
+flutter doctor / flutter run / flutter pub get
+adb devices / adb install app.apk / adb logcat    Android debugging
+mysql -u root -p                             MySQL client
+psql -U postgres                             PostgreSQL client
+sqlite3 db.sqlite                            SQLite client
+mongosh                                      MongoDB shell
+redis-cli                                    Redis client
+openssl rand -hex 32                         Generate a random secret (Git Bash/OpenSSL)
+openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365    Self-signed cert
+jq . file.json                               Pretty-print / query JSON (winget install jqlang.jq)
+ngrok http 3000                              Expose localhost to the internet
+terraform init / plan / apply                Infrastructure as code
+kubectl get pods / kubectl logs <pod> / kubectl apply -f file.yaml
+az login / aws configure / gcloud init       Cloud CLIs
+
+
+=====================================================================
+20. QUICK TROUBLESHOOTING RECIPES
+=====================================================================
+"Port already in use"
+   netstat -ano | findstr :PORT   then   taskkill /PID <PID> /F
+
+"command not recognized"
+   where <command>   -> not found? Add its folder to PATH, then open a NEW terminal.
+
+"Running scripts is disabled on this system" (PowerShell)
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+"Path too long" errors (node_modules, git)
+   git config --global core.longpaths true
+   Enable long paths: Group Policy or registry LongPathsEnabled = 1
+
+Can't delete node_modules
+   npx rimraf node_modules      or      robocopy emptydir node_modules /MIR  then rmdir both
+
+Line-ending problems (CRLF vs LF)
+   git config --global core.autocrlf true      (Windows)
+   Add a .gitattributes with:   * text=auto
+
+Slow / stuck network
+   ipconfig /flushdns  ->  netsh winsock reset  ->  restart
+
+Corrupted Windows files
+   sfc /scannow   then   DISM /Online /Cleanup-Image /RestoreHealth
+
+Docker / WSL acting up
+   wsl --shutdown   then restart Docker Desktop
+
+Find what is locking a file
+   Use Resource Monitor (resmon) -> CPU tab -> Associated Handles -> search file name
+
+
+=====================================================================
+NOTES
+=====================================================================
+- Commands marked (admin) need a terminal opened with "Run as administrator".
+- Commands marked (!) are destructive. Double-check before running them.
+- Press Tab to autocomplete, and use Up arrow to repeat commands.
+- Install Windows Terminal (winget install Microsoft.WindowsTerminal) for
+  tabs, split panes, and a much nicer experience than the old console.
+=====================================================================
